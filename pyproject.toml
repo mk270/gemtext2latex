@@ -10,7 +10,6 @@ readme = "README.md"
 urls = {Homepage = "https://github.com/mk270/gemtext2latex"}
 requires-python = ">= 3.10"
 dependencies = [
-    "importlib_resources >= 5.10",
     "urllib3",
 ]
 classifiers = [
@@ -30,9 +29,6 @@ requires = [
 packages = [
     "gemtext2latex",
 ]
-
-[tool.setuptools.package-data]
-gemtext2latex = ["*.cls"]
 
 [tool.ruff.lint]
 select = ["D", "E", "F", "I", "UP"]

@@ -14,9 +14,7 @@ import re
 import sys
 import warnings
 from collections.abc import Callable, Generator
-from typing import Any, TextIO, Match
-
-import importlib_resources
+from typing import Any, TextIO
 
 from . import gemini_url
 from .warnings_util import die, simple_warning
@@ -24,9 +22,16 @@ from .warnings_util import die, simple_warning
 
 VERSION = importlib.metadata.version("gemtext2latex")
 
-DOC_CLASS = "mk-plain"
+DOC_CLASS = "article"
 
 DOC_TOP = """
+\\usepackage[T1]{fontenc}
+\\usepackage[osf]{mathpazo}
+\\usepackage{parskip}
+\\usepackage{enumitem}
+
+\\usepackage[hidelinks,colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
 \\begin{document}
 """
 
@@ -317,7 +322,6 @@ the terms of the Apache Software Licence v2.0.""",
         "--filename", type=argparse.FileType("r"), default="-", help="input file"
     )
     parser.add_argument("--base", default=None, help=" base for use with relative URLs")
-    parser.add_argument("--texinputs", action="store_true")
     warnings.showwarning = simple_warning(parser.prog)
     args = parser.parse_args(argv)
 
@@ -327,18 +331,14 @@ the terms of the Apache Software Licence v2.0.""",
 
     if args.italics_char is not None:
         assert len(args.italics_char) == 1
-    if args.texinputs:
-        latex_class_path = importlib_resources.files()
-        print(f"TEXINPUTS={latex_class_path}")
-    else:
-        try:
-            if "func" in args:
-                args.func(args)
-            else:
-                print_latex(args, args.filename)
-        except Exception as err:
-            if "DEBUG" in os.environ:
-                logging.error(err, exc_info=True)
-            else:
-                die(f"{err}")
-            sys.exit(1)
+    try:
+        if "func" in args:
+            args.func(args)
+        else:
+            print_latex(args, args.filename)
+    except Exception as err:
+        if "DEBUG" in os.environ:
+            logging.error(err, exc_info=True)
+        else:
+            die(f"{err}")
+        sys.exit(1)
